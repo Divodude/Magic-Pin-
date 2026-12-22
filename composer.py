@@ -28,7 +28,7 @@ from guards import (MAX_BODY, readable_payload, without_ids, ungrounded, digest_
 TPM_BUDGET = int(os.getenv("LLM_TPM_BUDGET", "7000"))  # a little under the real 8000 as margin
 _token_usage_window: deque = deque()  # (timestamp, estimated_tokens)
 # Groq limits each model separately, so a smaller model takes over when the main one is full.
-FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "openai/gpt-oss-20b")
+FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "openai/gpt-oss-120b")
 _fallback_window: deque = deque()
 _token_lock = threading.Lock()
 
@@ -53,7 +53,11 @@ def _reserve_token_budget(estimated: int, window: Optional[deque] = None) -> boo
 
 
 def _has_second_model() -> bool:
-    return os.getenv("LLM_PROVIDER", "openai").lower() == "groq" and bool(FALLBACK_MODEL)
+    return (
+        os.getenv("LLM_PROVIDER", "groq").lower() == "groq"
+        and bool(FALLBACK_MODEL)
+        and FALLBACK_MODEL != os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
+    )
 # -----------------------------------------------------------------------------
 
 
@@ -107,7 +111,7 @@ def _get_client(provider: str):
 
 # LLM client (supports OpenAI + Anthropic + Groq)
 def _llm_complete(system: str, user: str, temperature: float = 0.0, model: Optional[str] = None) -> str:
-    provider = os.getenv("LLM_PROVIDER", "openai").lower()
+    provider = os.getenv("LLM_PROVIDER", "groq").lower()
 
     if provider == "anthropic":
         client = _get_client(provider)
@@ -121,7 +125,7 @@ def _llm_complete(system: str, user: str, temperature: float = 0.0, model: Optio
 
     elif provider == "groq":
         client = _get_client(provider)
-        model = model or os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
+        model = model or os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
         # Groq doesn't support response_format=json_object for all models,
         # so we ask for JSON in the prompt and parse manually.
         resp = client.chat.completions.create(

@@ -61,7 +61,7 @@ def main():
         d = load_json(f)
         triggers[d["id"]] = d
 
-    provider = os.getenv("LLM_PROVIDER", "openai")
+    provider = os.getenv("LLM_PROVIDER", "groq")
     has_key = any(os.getenv(k) for k in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GROQ_API_KEY"))
     if not has_key:
         print("WARNING: no LLM API key set in environment. Every line below will use the "

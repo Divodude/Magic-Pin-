@@ -14,12 +14,10 @@ services:
       - key: TEAM_EMAIL
         value: liveg6740@gmail.com
       - key: LLM_PROVIDER
-        sync: false
+        value: groq
       - key: LLM_MODEL
-        sync: false
+        value: openai/gpt-oss-20b
+      - key: LLM_FALLBACK_MODEL
+        value: openai/gpt-oss-120b
       - key: GROQ_API_KEY
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: ANTHROPIC_API_KEY
         sync: false
